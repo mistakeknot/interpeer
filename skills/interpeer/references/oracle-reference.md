@@ -7,11 +7,11 @@
 
 ## Overview
 
-Oracle sends prompts and files to GPT-5.2 Pro (or other models) for a second opinion from a fundamentally different AI. Use it for high-stakes decisions where model diversity reduces blind spots.
+Oracle sends prompts and files to a policy-approved reasoning model (never `gpt-6.2*`) for a second opinion from a fundamentally different AI. Use it for high-stakes decisions where model diversity reduces blind spots.
 
 **Two execution modes:**
-- **Browser mode** (default on this server) — automates ChatGPT UI, no API key needed, supports GPT-5.2 Pro
-- **API mode** — direct API calls, requires keys, supports multi-model parallel runs
+- **Browser mode** (default on this server) — automates ChatGPT UI, no API key needed, supports the configured reasoning model
+- **API mode** — direct API calls, requires explicit authorization and keys (never incur unapproved paid spend), supports multi-model parallel runs
 
 **MCP mode** — Oracle also runs as an MCP server (`oracle-mcp`) exposing `consult` and `sessions` tools. If configured, you can call these directly without shell commands.
 
@@ -48,11 +48,11 @@ DISPLAY=:99 CHROME_PATH=/usr/local/bin/google-chrome-wrapper \
 | `--wait` | Block until Oracle completes (required for synchronous use) |
 | `-p "prompt"` | The review prompt |
 | `-f "files..."` | Files/globs to include (multiple allowed) |
-| `-m model` | Model selection (default: gpt-5.2-pro) |
+| `-m model` | Policy-approved model selection (never `gpt-6.2*`) |
 | `--write-output <path>` | Write clean assistant text to file (use instead of `> file`) |
-| `--timeout <seconds>` | Internal timeout with proper cleanup (default: 60m for gpt-5.2-pro) |
-| `--engine api` | Use API mode instead of browser |
-| `--models gpt-5.2-pro,gemini-3-pro` | Multi-model parallel run (API only) |
+| `--timeout <seconds>` | Internal timeout with proper cleanup (default: 60m for deep reasoning) |
+| `--engine api` | Use explicitly authorized API mode instead of browser (no unapproved paid spend) |
+| `--models <m1>,<m2>` | Multi-model parallel run (explicitly authorized API mode only) |
 | `--dry-run` | Preview token count without calling the model |
 | `--files-report` | Show per-file token breakdown |
 
@@ -67,7 +67,7 @@ If Oracle MCP server is configured, use the `consult` tool directly:
 consult(
   prompt="Review this plan for gaps",
   files=["docs/plans/*.md", "src/**/*.go"],
-  model="gpt-5.2-pro"
+  model="<approved-model>"
 )
 ```
 
@@ -80,7 +80,7 @@ sessions(hours=24, limit=10)
 
 ```bash
 oracle --wait -p "Validate this approach" \
-  --models gpt-5.2-pro,gemini-3-pro \
+  --models "<approved-model-a>,<approved-model-b>" \
   --engine api \
   -f "src/**/*.go"
 ```

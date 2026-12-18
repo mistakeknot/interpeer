@@ -8,7 +8,7 @@ Single-model review catches a lot, but models have blind spots: and they tend to
 
 **Quick** (`qinterpeer`): sends to Codex CLI for fast Claude↔GPT feedback. Takes seconds, catches surface-level disagreements.
 
-**Deep** (`interpeer`): sends to Oracle (ChatGPT 5.2 Pro) with prompt optimization and large context support (~200k tokens). Takes minutes, catches architectural and design issues.
+**Deep** (`interpeer`): sends to Oracle (using a policy-approved reasoning model, never `gpt-6.2*`, with zero unapproved paid API spend) with prompt optimization and large context support (~200k tokens). Takes minutes, catches architectural and design issues.
 
 **Council** (`winterpeer`): full LLM Council with multi-model consensus. Slow, but useful for critical decisions where you want genuine multi-perspective analysis.
 

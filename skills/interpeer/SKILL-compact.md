@@ -56,6 +56,9 @@ review remains a gate, with no cached-dispatcher or arbitrary-model substitution
 
 ## Key Rules
 
+- Resolve the canonical Clavain checkout via `~/.agents/skills/clavain` (its parent holds `scripts/`): unenrolled required reviews use `scripts/dispatch.sh --role validation --producer-identity`; enrolled reviews use `scripts/task-delivery.py --db <authoritative-db> dispatch --enrollment-id <existing-id> --role validation -- <review-arguments>` to preserve enrollment binding
+- Never substitute a cached dispatcher, self-review, or forbidden `gpt-6.2*` model
+- Never incur unapproved paid API spend
 - NEVER call Oracle CLI directly -- always go through deep mode's prompt-optimization pipeline
 - Never include secrets in prompts
 - Always present your own analysis alongside peer feedback

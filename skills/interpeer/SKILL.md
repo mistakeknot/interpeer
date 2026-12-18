@@ -15,14 +15,14 @@ that same role policy. Missing required review remains a gate;
 neither the first cached dispatcher nor an arbitrary available model is a valid
 substitute.
 
-interpeer is the canonical path for getting non-Claude perspectives across the Demarch stack. When quality gates produce P0/P1 findings on security-sensitive code, they suggest escalating to interpeer. When flux-drive agents disagree, interpeer provides an outside opinion. When you want a genuinely different model's perspective, interpeer is the tool.
+interpeer is the canonical path for getting non-Claude perspectives across the Sylveste stack. When quality gates produce P0/P1 findings on security-sensitive code, they suggest escalating to interpeer. When flux-drive agents disagree, interpeer provides an outside opinion. When you want a genuinely different model's perspective, interpeer is the tool.
 
 ## Modes
 
 | Mode | What it does | Speed | When to use |
 |------|-------------|-------|-------------|
-| **quick** | Claude↔Codex auto-detect | Seconds | Fast second opinion from a different model family |
-| **deep** | Oracle (GPT-5.2 via API or browser) with prompt optimization | Minutes | Careful, reviewed query for critical findings |
+| **quick** | Claude↔Codex auto-detect via canonical Clavain `scripts/dispatch.sh` | Seconds | Fast second opinion from a different model family |
+| **deep** | Oracle (policy-approved reasoning model via browser or explicitly authorized API) with prompt optimization | Minutes | Careful, reviewed query for critical findings |
 | **mine** | Extract disagreements → tests, specs, questions | N/A | After deep or quick, turn model conflict into actionable artifacts |
 
 **Default:** `quick` mode unless the user specifies otherwise.
@@ -225,14 +225,14 @@ EOF
   --wait --write-output /tmp/oracle-response.md
 ```
 
-Key flags: `-e api` for API mode (faster, requires OPENAI_API_KEY), `-m gpt-5.2-pro` for deep reasoning, `--dry-run --files-report` to preview cost.
+Key flags: `-e api` for explicitly authorized API mode only (never incur unapproved paid spend), `-m <approved-model>` for deep reasoning (never select or fall back to forbidden `gpt-6.2*` models), `--dry-run --files-report` to preview scope.
 
 **Phase 5: Present**
 
 ```markdown
 # interpeer deep Review: [Topic]
 
-## Tool: Oracle (GPT-5.2 Pro)
+## Tool: Oracle (<approved-model>)
 
 ## Executive Summary
 [High-level findings]
