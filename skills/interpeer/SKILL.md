@@ -85,32 +85,56 @@ Review the following code. Focus on:
 
 **Phase 2: Call Peer**
 
-Resolve the installed Clavain checkout and prepare the actual producer identity:
+Route through `scripts/peer-dispatch.sh`, which resolves the canonical installed
+Clavain checkout (`~/.agents/skills/clavain`, or `--clavain-root` /
+`INTERPEER_CLAVAIN_ROOT`) and its `scripts/dispatch.sh`, propagates explicit
+`--producer-identity` and `--validator-relationship`, defaults to `--dry-run`
+(zero spend), and refuses forbidden `gpt-6.2*` reviewer models fail-closed:
+
 ```bash
-CLAVAIN_ROOT="$(python3 -c 'from pathlib import Path; print((Path.home()/".agents/skills/clavain").resolve(strict=True).parent)')"
-REVIEW_ARGS=(
-  --producer-identity "${PRODUCER_IDENTITY:?Set the actual producer backend/model}"
-  --validator-relationship independent
-  -C "$PROJECT_DIR"
-  --prompt-file /tmp/interpeer-prompt.md
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve().parents[2])' "${SKILL_PATH:-skills/interpeer/SKILL.md}")}"
+
+# 1. Mandatory zero-spend preflight (default --dry-run): inspect resolved backend/model
+bash "$PLUGIN_ROOT/scripts/peer-dispatch.sh" \
+  --role validation \
+  --producer-identity "${PRODUCER_IDENTITY:?Set the actual producer backend/model}" \
+  --validator-relationship independent \
+  -C "$PROJECT_DIR" \
+  --prompt-file /tmp/interpeer-prompt.md \
   -o /tmp/interpeer-response.md
-)
-bash "$CLAVAIN_ROOT/scripts/dispatch.sh" --role validation --dry-run "${REVIEW_ARGS[@]}"
 ```
 
 Inspect the resolved backend/model against the task's review policy before
-sending the prompt. Missing Clavain or a mismatched identity leaves required
-review pending. For enrolled work, retain the enrollment through the helper:
+executing. Missing Clavain, missing producer identity, or a forbidden `gpt-6.2*`
+selection fails closed and leaves required review pending.
+
+For enrolled work, pass `--enrollment-id` and `--db` with `--execute` (the
+wrapper re-verifies `--dry-run` first, then delegates to Clavain's
+`scripts/task-delivery.py`):
 ```bash
-python3 "$CLAVAIN_ROOT/scripts/task-delivery.py" \
+bash "$PLUGIN_ROOT/scripts/peer-dispatch.sh" \
+  --execute \
+  --role validation \
+  --producer-identity "${PRODUCER_IDENTITY:?Set the actual producer backend/model}" \
+  --validator-relationship independent \
   --db "${TASK_DB:?Set the authoritative Intercore database}" \
-  dispatch --enrollment-id "${ENROLLMENT_ID:?Set the existing enrollment}" \
-  --role validation -- "${REVIEW_ARGS[@]}"
+  --enrollment-id "${ENROLLMENT_ID:?Set the existing enrollment}" \
+  -C "$PROJECT_DIR" \
+  --prompt-file /tmp/interpeer-prompt.md \
+  -o /tmp/interpeer-response.md
 ```
 
-For work without an enrollment, invoke the same checked route directly:
+For work without an enrollment, invoke the same checked route with `--execute`
+(delegating to Clavain's `scripts/dispatch.sh`):
 ```bash
-bash "$CLAVAIN_ROOT/scripts/dispatch.sh" --role validation "${REVIEW_ARGS[@]}"
+bash "$PLUGIN_ROOT/scripts/peer-dispatch.sh" \
+  --execute \
+  --role validation \
+  --producer-identity "${PRODUCER_IDENTITY:?Set the actual producer backend/model}" \
+  --validator-relationship independent \
+  -C "$PROJECT_DIR" \
+  --prompt-file /tmp/interpeer-prompt.md \
+  -o /tmp/interpeer-response.md
 ```
 
 **Phase 3: Present**

@@ -72,6 +72,6 @@ class TestStructure(_BaseStructuralTests):
             assert False, "Expected scripts/ directory"
             return
         scripts = sorted(scripts_dir.glob("*.sh"))
-        assert len(scripts) == 3, (
-            f"Expected 3 scripts, found {len(scripts)}: {[s.name for s in scripts]}"
+        assert len(scripts) == 4, (
+            f"Expected 4 scripts, found {len(scripts)}: {[s.name for s in scripts]}"
         )
