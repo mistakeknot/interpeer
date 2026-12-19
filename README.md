@@ -37,3 +37,30 @@ Requires [Codex CLI](https://github.com/openai/codex) for quick mode and [Oracle
 ```
 
 Auto-detects which AI tools are available and offers the appropriate modes.
+
+### Canonical Clavain `dispatch.sh` Wrapper
+
+Quick-mode peer reviews route through `scripts/peer-dispatch.sh`, which enforces
+explicit producer identity propagation and defaults to zero-spend `--dry-run`:
+
+```bash
+# Dry-run preflight (default — zero paid API calls/spend)
+bash scripts/peer-dispatch.sh \
+  --role validation \
+  --producer-identity claude-opus-5-5 \
+  -C /path/to/project \
+  --prompt-file /tmp/interpeer-prompt.md \
+  -o /tmp/interpeer-response.md
+
+# Opt-in live dispatch (runs mandatory --dry-run preflight first)
+bash scripts/peer-dispatch.sh --execute \
+  --role validation \
+  --producer-identity claude-opus-5-5 \
+  -C /path/to/project \
+  --prompt-file /tmp/interpeer-prompt.md \
+  -o /tmp/interpeer-response.md
+```
+
+For enrolled Clavain work, pass `--db <intercore.db> --enrollment-id <id>` with
+`--execute` to delegate through Clavain's `scripts/task-delivery.py`. Missing
+Clavain/producer-identity inputs and forbidden `gpt-6.2*` reviewer models fail closed.

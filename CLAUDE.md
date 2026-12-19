@@ -23,7 +23,15 @@ Model-diversity layer — the canonical path for non-Claude perspectives across 
 ```bash
 python3 -c "import json; json.load(open('.claude-plugin/plugin.json'))"  # Manifest check
 ls skills/*/SKILL.md | wc -l  # Should be 1
+bash -n scripts/peer-dispatch.sh
+python3 -m pytest -q --ignore=tests/structural tests/
 ```
+
+## Dispatch Wrapper (`scripts/peer-dispatch.sh`)
+
+- Routes peer reviews through the canonical Clavain `scripts/dispatch.sh` (resolved via `--clavain-root`, `INTERPEER_CLAVAIN_ROOT`, or `~/.agents/skills/clavain`; fails closed `exit 2` if the resolved `realpath` lives under `/.claude/plugins/cache/` or `/plugins/cache/`) or `scripts/task-delivery.py` when `--enrollment-id` and `--db` are supplied (validating `--role` against `task-delivery.py`'s supported roles before preflight).
+- Fails closed when `--producer-identity` is missing/invalid, when direct model/backend overrides (`-m`/`--model`/`--to`/`--tier`/`--*-unsafe`) are supplied, when `dispatch.sh` is missing/fails, when dry-run produces an empty plan, or when the resolved primary model OR any `fallback_chain` model in Clavain's routing policy matches excluded `gpt-6.2*` variants (`gpt-6.2`, `gpt6.2`, `gpt_6.2`, `gpt-6-2`).
+- Defaults to `--dry-run` (zero paid API calls/spend); requires explicit `--execute` for live dispatch (which still runs the `--dry-run` + full-chain policy preflight first).
 
 ## Design Decisions (Do Not Re-Ask)
 
